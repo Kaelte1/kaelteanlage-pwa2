@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Professionelle Überwachung Ihrer Kreutzträger Kälteanlage in Echtzeit">
+    <meta name="keywords" content="Kälteanlage, Monitoring, Kreutzträger, Dashboard, Überwachung">
+    <meta name="author" content="Kreutzträger Kältetechnik GmbH & Co. KG">
+    
+    <!-- Mobile Web App -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Kälteanlage">
+    
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#0066CC">
+    <meta name="msapplication-navbutton-color" content="#0066CC">
+    
+    <!-- Manifest -->
+    <link rel="manifest" href="./manifest.json">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512x512.png">
+    <link rel="apple-touch-icon" href="./icons/icon-192x192.png">
+    
+    <title>Kreutzträger Kälteanlage Monitor</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .logo {
+            font-size: 48px;
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .header-title h1 {
+            font-size: 28px;
+            color: #0066CC;
+            margin-bottom: 5px;
+        }
+        
+        .header-title p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .header-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .last-update {
+            color: #666;
+            font-size: 13px;
+        }
+        
+        .refresh-btn {
+            background: linear-gradient(135deg, #0066CC 0%, #00A3E0 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 102, 204, 0.3);
+        }
+        
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 102, 204, 0.4);
+        }
+        
+        .refresh-btn.loading .icon {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Ampel-Status */
+        .ampel-status {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            transition: all 0.3s;
+        }
+        
+        .ampel-status.status-green {
+            border-left: 8px solid #4CAF50;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1) 0%, rgba(255, 255, 255, 0.95) 100%);
+        }
+        
+        .ampel-status.status-yellow {
+            border-left: 8px solid #FF9800;
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.1) 0%, rgba(255, 255, 255, 0.95) 100%);
+            animation: pulse-yellow 2s infinite;
+        }
+        
+        @keyframes pulse-yellow {
+            0%, 100% { box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1); }
+            50% { box-shadow: 0 10px 40px rgba(255, 152, 0, 0.3); }
+        }
+        
+        .ampel-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .ampel-icon.green {
+            background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+        }
+        
+        .ampel-icon.yellow {
+            background: linear-gradient(135deg, #FF9800 0%, #FFB74D 100%);
+            animation: pulse-icon 1.5s infinite;
+        }
+        
+        @keyframes pulse-icon {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .ampel-content {
+            flex: 1;
+        }
+        
+        .ampel-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .ampel-title.green {
+            color: #4CAF50;
+        }
+        
+        .ampel-title.yellow {
+            color: #FF9800;
+        }
+        
+        .ampel-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .ampel-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+        }
+        
+        .ampel-detail-icon {
+            font-size: 24px;
+        }
+        
+        .ampel-detail-text {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        /* Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #0066CC, #00A3E0);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #0066CC 0%, #00A3E0 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(0, 102, 204, 0.3);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2C3E50;
+        }
+        
+        .card-subtitle {
+            font-size: 13px;
+            color: #999;
+            margin-top: 3px;
+        }
+        
+        .value-display {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin: 20px 0;
+        }
+        
+        .value-main {
+            font-size: 56px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #0066CC 0%, #00A3E0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .value-unit {
+            font-size: 24px;
+            color: #999;
+            font-weight: 500;
+        }
+        
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background: #F8F9FA;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 3px solid #0066CC;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #2C3E50;
+        }
+        
+        /* Temperature Grid */
+        .temp-grid {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .temp-item {
+            background: #F8F9FA;
+            padding: 18px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #4CAF50;
+            transition: all 0.3s;
+        }
+        
+        .temp-item:hover {
+            background: #F0F0F0;
+            transform: translateX(5px);
+        }
+        
+        .temp-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .temp-name {
+            font-weight: 600;
+            color: #2C3E50;
+            font-size: 15px;
+        }
+        
+        .temp-target {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .temp-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #0066CC;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .footer a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        /* PWA Install Banner */
+        .install-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #0066CC 0%, #00A3E0 100%);
+            color: white;
+            padding: 20px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2);
+            z-index: 10000;
+            animation: slideUp 0.5s;
+        }
+        
+        .install-banner.show {
+            display: flex;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        
+        .install-content h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        
+        .install-content p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .install-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .install-btn, .dismiss-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .install-btn {
+            background: white;
+            color: #0066CC;
+        }
+        
+        .dismiss-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        
+        /* Offline Indicator */
+        .offline-indicator {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #FF9800;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 10000;
+        }
+        
+        .offline-indicator.show {
+            display: flex;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px;
+            }
+            
+            .ampel-status {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px;
+            }
+            
+            .ampel-icon {
+                width: 80px;
+                height: 80px;
+                font-size: 40px;
+            }
+            
+            .ampel-title {
+                font-size: 24px;
+            }
+            
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .value-main {
+                font-size: 48px;
+            }
+            
+            .install-banner {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Install Banner -->
+    <div class="install-banner" id="installBanner">
+        <div class="install-content">
+            <h3>📱 App installieren</h3>
+            <p>Installieren Sie die App für schnelleren Zugriff und Offline-Nutzung</p>
+        </div>
+        <div class="install-buttons">
+            <button class="install-btn" id="installBtn">Installieren</button>
+            <button class="dismiss-btn" id="dismissBtn">Später</button>
+        </div>
+    </div>
+    
+    <!-- Offline Indicator -->
+    <div class="offline-indicator" id="offlineIndicator">
+        <span>📡</span>
+        <span>Offline-Modus</span>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div class="logo">❄️</div>
+                <div class="header-title">
+                    <h1>Kreutzträger Kälteanlage Monitor</h1>
+                    <p>Anlage: <strong id="anlagenName">Bremen Werk 1</strong></p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="last-update">
+                    Aktualisiert: <strong id="lastUpdate">--:--:--</strong>
+                </div>
+                <button class="refresh-btn" onclick="aktualisieren()" id="refreshBtn">
+                    <span class="icon">🔄</span>
+                    <span>Aktualisieren</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Ampel-Status -->
+        <div class="ampel-status status-green" id="ampelStatus">
+            <div class="ampel-icon green" id="ampelIcon">✓</div>
+            <div class="ampel-content">
+                <div class="ampel-title green" id="ampelTitle">Anlage läuft einwandfrei</div>
+                <p id="ampelText">Alle Systeme im Normalbetrieb. Keine Störungen.</p>
+                <div class="ampel-details">
+                    <div class="ampel-detail-item">
+                        <span class="ampel-detail-icon">🌡️</span>
+                        <span class="ampel-detail-text">Alle Temperaturen i.O.</span>
+                    </div>
+                    <div class="ampel-detail-item">
+                        <span class="ampel-detail-icon">⚙️</span>
+                        <span class="ampel-detail-text">Verdichter aktiv</span>
+                    </div>
+                    <div class="ampel-detail-item">
+                        <span class="ampel-detail-icon">⚡</span>
+                        <span class="ampel-detail-text">Verbrauch normal</span>
+                    </div>
+                    <div class="ampel-detail-item">
+                        <span class="ampel-detail-icon">✓</span>
+                        <span class="ampel-detail-text">Keine Störungen</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Kühlraumtemperaturen Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🌡️</div>
+                    <div>
+                        <div class="card-title">Kühlraumtemperaturen</div>
+                        <div class="card-subtitle">3 Kühlräume überwacht</div>
+                    </div>
+                </div>
+                
+                <div class="temp-grid">
+                    <div class="temp-item">
+                        <div class="temp-info">
+                            <div class="temp-name">Kühlraum 1</div>
+                            <div class="temp-target">Soll: 2.0°C</div>
+                        </div>
+                        <div class="temp-value">2.3°C</div>
+                    </div>
+                    
+                    <div class="temp-item">
+                        <div class="temp-info">
+                            <div class="temp-name">Kühlraum 2</div>
+                            <div class="temp-target">Soll: -18.0°C</div>
+                        </div>
+                        <div class="temp-value">-18.2°C</div>
+                    </div>
+                    
+                    <div class="temp-item">
+                        <div class="temp-info">
+                            <div class="temp-name">Kühlraum 3</div>
+                            <div class="temp-target">Soll: 4.0°C</div>
+                        </div>
+                        <div class="temp-value">4.1°C</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stromverbrauch Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">⚡</div>
+                    <div>
+                        <div class="card-title">Stromverbrauch</div>
+                        <div class="card-subtitle">Aktuell & Statistik</div>
+                    </div>
+                </div>
+                
+                <div class="value-display">
+                    <span class="value-main" id="strom">85.5</span>
+                    <span class="value-unit">kW</span>
+                </div>
+                
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <div class="stat-label">Heute</div>
+                        <div class="stat-value">1.850 kWh</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Monat</div>
+                        <div class="stat-value">52.000 kWh</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wasserverbrauch Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">💧</div>
+                    <div>
+                        <div class="card-title">Wasserverbrauch</div>
+                        <div class="card-subtitle">Verdunstungskondensator</div>
+                    </div>
+                </div>
+                
+                <div class="value-display">
+                    <span class="value-main" id="wasser">120</span>
+                    <span class="value-unit">l/h</span>
+                </div>
+                
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <div class="stat-label">Heute</div>
+                        <div class="stat-value">2.800 L</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Monat</div>
+                        <div class="stat-value">78.000 L</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>
+                © 2026 <a href="https://kreutztraeger-kaeltetechnik.de" target="_blank">Kreutzträger Kältetechnik GmbH & Co. KG</a> | 
+                Bremen, Deutschland
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Service Worker registrieren
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(registration => {
+                        console.log('✅ Service Worker registriert:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.error('❌ Service Worker Fehler:', error);
+                    });
+            });
+        }
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        const installBanner = document.getElementById('installBanner');
+        const installBtn = document.getElementById('installBtn');
+        const dismissBtn = document.getElementById('dismissBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            setTimeout(() => {
+                installBanner.classList.add('show');
+            }, 3000);
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log(`Benutzer-Entscheidung: ${outcome}`);
+            deferredPrompt = null;
+            installBanner.classList.remove('show');
+        });
+
+        dismissBtn.addEventListener('click', () => {
+            installBanner.classList.remove('show');
+        });
+
+        // Online/Offline Status
+        const offlineIndicator = document.getElementById('offlineIndicator');
+
+        window.addEventListener('online', () => {
+            offlineIndicator.classList.remove('show');
+            aktualisieren();
+        });
+
+        window.addEventListener('offline', () => {
+            offlineIndicator.classList.add('show');
+        });
+
+        if (!navigator.onLine) {
+            offlineIndicator.classList.add('show');
+        }
+
+        // Zeit aktualisieren
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('lastUpdate').textContent = now.toLocaleTimeString('de-DE');
+        }
+
+        // Daten aktualisieren
+        function aktualisieren() {
+            const btn = document.getElementById('refreshBtn');
+            btn.classList.add('loading');
+            
+            // Simuliere Datenaktualisierung
+            setTimeout(() => {
+                updateTime();
+                btn.classList.remove('loading');
+            }, 1000);
+        }
+
+        // Initial
+        updateTime();
+        setInterval(updateTime, 1000);
+        setInterval(aktualisieren, 30000);
+        
+        console.log('🎉 Kreutzträger Kälteanlage PWA geladen!');
+    </script>
+</body>
+</html>
